@@ -1,0 +1,1093 @@
+{
+  "name": "alrajhi attendance",
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1VVy8XmFzuE4ZX6i_mxkm4KjpSpmJBRC4oI6GXFyEkyg",
+          "mode": "list",
+          "cachedResultName": "New Emplyee resgistration data base",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VVy8XmFzuE4ZX6i_mxkm4KjpSpmJBRC4oI6GXFyEkyg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1980542802,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VVy8XmFzuE4ZX6i_mxkm4KjpSpmJBRC4oI6GXFyEkyg/edit#gid=1980542802"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Employee ID",
+              "lookupValue": "={{ $('Emp Enter').item.json.body.employeeId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        96,
+        -144
+      ],
+      "id": "129d2448-f6ce-4d36-baf2-2079c3c59f0a",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HTrAgITJBKJNZCho",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1dbAdxKmSGdvOMmpo_n6Wi9zRaokXDiCsIT67D4sXP3E",
+          "mode": "list",
+          "cachedResultName": "Emp Attendace sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dbAdxKmSGdvOMmpo_n6Wi9zRaokXDiCsIT67D4sXP3E/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Attendance",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dbAdxKmSGdvOMmpo_n6Wi9zRaokXDiCsIT67D4sXP3E/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Employee ID",
+              "lookupValue": "={{ $('Emp Enter').item.json.body.employeeId }}"
+            },
+            {
+              "lookupColumn": "Date",
+              "lookupValue": "={{ $json.actualDate }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        96,
+        240
+      ],
+      "id": "4a8ece8a-d0e5-4e49-b19d-53e28e67249c",
+      "name": "Find today row",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HTrAgITJBKJNZCho",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"success\",\n  \"message\": \" Today Check-in alrady recorded \"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        992,
+        -240
+      ],
+      "id": "e3246c6d-2b95-4145-807b-9a1a0e43ef0d",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Function Node (before Switch)\nreturn items.map(item => {\n  item.json.Action = (item.json.Action || \"\").toLowerCase().trim();\n  return item;\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -576,
+        48
+      ],
+      "id": "f1552491-1530-42dc-82ba-5b2b2b58b1f4",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Process all incoming items\nreturn items.map(item => {\n  const now = new Date();\n\n  // Format date/time in Saudi Arabia (Asia/Riyadh)\n  const date = now.toLocaleDateString('en-GB', {\n    timeZone: 'Asia/Riyadh'\n  });\n\n  const time = now.toLocaleTimeString('en-GB', {\n    timeZone: 'Asia/Riyadh',\n    hour12: false,\n    hour: '2-digit',\n    minute: '2-digit',\n    second: '2-digit'\n  });\n\n  // Add the new fields\n  item.json.actualDate = date;\n  item.json.actualTime = time;\n\n  return item;\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -128,
+        -144
+      ],
+      "id": "59664fbe-be48-443c-a294-9e05a6463ce1",
+      "name": "system time and date",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "da6ec347-0e83-46e8-aaf1-992400a7d5bc",
+              "leftValue": "={{ $json['Employee ID'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        -144
+      ],
+      "id": "0f5c8440-adcb-4413-9661-02611ef218d7",
+      "name": "IF Employee exist",
+      "alwaysOutputData": false,
+      "retryOnFail": false,
+      "maxTries": 2,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1dbAdxKmSGdvOMmpo_n6Wi9zRaokXDiCsIT67D4sXP3E",
+          "mode": "list",
+          "cachedResultName": "Emp Attendace sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dbAdxKmSGdvOMmpo_n6Wi9zRaokXDiCsIT67D4sXP3E/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Attendance",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dbAdxKmSGdvOMmpo_n6Wi9zRaokXDiCsIT67D4sXP3E/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Employee ID": "={{ $('Get row(s) in sheet').item.json['Employee ID'] }}",
+            "Department": "={{ $('Get row(s) in sheet').item.json.Department }}",
+            "Check-In Time": "={{ $('system time and date').item.json.actualTime }}",
+            "Date": "={{ $('system time and date').item.json.actualDate }}",
+            "Note": "={{ $('Emp Enter').item.json.body.note }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Employee ID",
+              "displayName": "Employee ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Department",
+              "displayName": "Department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Check-In Time",
+              "displayName": "Check-In Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Check-Out Time",
+              "displayName": "Check-Out Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Total hours",
+              "displayName": "Total hours",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Note",
+              "displayName": "Note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        992,
+        -48
+      ],
+      "id": "eb5a8567-95fa-48a2-9bda-79db3c3bfd76",
+      "name": "Append/Add row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HTrAgITJBKJNZCho",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1dbAdxKmSGdvOMmpo_n6Wi9zRaokXDiCsIT67D4sXP3E",
+          "mode": "list",
+          "cachedResultName": "Emp Attendace sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dbAdxKmSGdvOMmpo_n6Wi9zRaokXDiCsIT67D4sXP3E/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Attendance",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dbAdxKmSGdvOMmpo_n6Wi9zRaokXDiCsIT67D4sXP3E/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Check-Out Time": "={{ $('Code in JavaScript').item.json.actualTime }}",
+            "Date": "={{ $('Code in JavaScript').item.json.actualDate }}",
+            "row_number": "={{ $json.row_number }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Employee ID",
+              "displayName": "Employee ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Department",
+              "displayName": "Department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Check-In Time",
+              "displayName": "Check-In Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Check-Out Time",
+              "displayName": "Check-Out Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Total hours",
+              "displayName": "Total hours",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Note",
+              "displayName": "Note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        768,
+        432
+      ],
+      "id": "05dffd99-e153-4cb1-bd2f-54a024078d1e",
+      "name": "Update current  row in sheet",
+      "alwaysOutputData": false,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HTrAgITJBKJNZCho",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Process all incoming items\nreturn items.map(item => {\n  const now = new Date();\n\n  // Format date/time in Saudi Arabia (Asia/Riyadh)\n  const date = now.toLocaleDateString('en-GB', {\n    timeZone: 'Asia/Riyadh'\n  });\n\n  const time = now.toLocaleTimeString('en-GB', {\n    timeZone: 'Asia/Riyadh',\n    hour12: false,\n    hour: '2-digit',\n    minute: '2-digit',\n    second: '2-digit'\n  });\n\n  // Add the new fields\n  item.json.actualDate = date;\n  item.json.actualTime = time;\n\n  return item;\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -128,
+        240
+      ],
+      "id": "dea4d8b9-b119-4d0f-b4cc-8cb8155fdc9d",
+      "name": "System time and date"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Emp Enter').item.json.body.action }}",
+                    "rightValue": "checkin",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "335f2e7c-d3bf-4af2-af9c-258e7cc10588"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1efaf265-d51b-414f-a627-7e7818a81f19",
+                    "leftValue": "={{ $('Emp Enter').item.json.body.action }}",
+                    "rightValue": "checkout",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "3bd59332-de8f-4329-9552-2023e53aabbc",
+                    "leftValue": "={{ $('Edit Fields').item.json['3'] }}",
+                    "rightValue": "5",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -352,
+        48
+      ],
+      "id": "e04bea13-eb6f-4029-b5da-558380dc31c1",
+      "name": "Check In/Out"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "3647657e-0181-4b0c-a601-57cb2855aa00",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -912,
+        0
+      ],
+      "id": "f1bdddbc-cc37-4f8d-ba5b-c2362f2763fb",
+      "name": "Emp Enter",
+      "webhookId": "3647657e-0181-4b0c-a601-57cb2855aa00"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"success\",\n  \"message\": \"Check-out alrady recorded \"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        784,
+        208
+      ],
+      "id": "587da220-4cb7-4671-8b9a-ad8a10e3db49",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// normalize Google Sheets output and produce a clean boolean flag\nconst itemsIn = $input.all();\n\n// If no items returned at all, emit a clean item with hasCheckout = false\nif (!itemsIn || itemsIn.length === 0) {\n  return [{ json: { hasCheckout: false, checkoutVal: null } }];\n}\n\n// take first returned row (adjust if you expect multiple)\nconst row = itemsIn[0].json;\n\n// read value safely\nlet val = row['Check-Out Time'];\n\n// normalize\nif (val === undefined || val === null) {\n  val = '';\n} else if (typeof val !== 'string') {\n  val = String(val);\n}\nval = val.trim();\n\n// boolean flag\nconst hasCheckout = val !== '';\n\nreturn [\n  {\n    json: {\n      ...row,\n      hasCheckout,\n      checkoutVal: val,\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        240
+      ],
+      "id": "e863c5b8-3f5c-4d5d-850b-767a09286765",
+      "name": "normalize sheet data"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0459c7d7-a15b-4972-ac84-95b5d9a8a773",
+              "leftValue": "={{ $('system time and date').item.json.actualDate }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "3fc698fe-03eb-4056-acd8-745de20c4569",
+              "leftValue": "={{ $json.Date }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        768,
+        -144
+      ],
+      "id": "905cbb42-e8a3-4c5b-9f75-97677f58ce73",
+      "name": "check in exist or not",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1dbAdxKmSGdvOMmpo_n6Wi9zRaokXDiCsIT67D4sXP3E",
+          "mode": "list",
+          "cachedResultName": "Emp Attendace sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dbAdxKmSGdvOMmpo_n6Wi9zRaokXDiCsIT67D4sXP3E/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Attendance",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dbAdxKmSGdvOMmpo_n6Wi9zRaokXDiCsIT67D4sXP3E/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Employee ID",
+              "lookupValue": "={{ $json['Employee ID'] }}"
+            },
+            {
+              "lookupColumn": "Date",
+              "lookupValue": "={{ $('system time and date').item.json.actualDate }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        544,
+        -144
+      ],
+      "id": "0b2ce36f-e3c1-470f-bd95-b1c6e38f4322",
+      "name": "Get today rows",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HTrAgITJBKJNZCho",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Error accrued please try again "
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"success\",\n  \"message\": \"Employee did not marked Check in today \"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        768,
+        48
+      ],
+      "id": "aad64bc8-6c6f-4425-9fc9-3e87d7e62d22",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json['Employee ID'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notExists",
+                      "singleValue": true
+                    },
+                    "id": "31f654db-40be-4fcd-b8a4-f9a4d84a61c2"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a1c3a859-12dc-456f-b8b9-65f2d1ad4406",
+                    "leftValue": "={{ $json['Check-Out Time'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "3dc5a69c-815f-47e8-a35c-7ec3c1bc1921",
+                    "leftValue": "={{ $json['Check-Out Time'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "empty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2c565f87-2042-4812-99ae-7fa2ee283103",
+                    "leftValue": "={{ $json.Date }}",
+                    "rightValue": "={{ $('System time and date').item.json.actualDate }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        544,
+        208
+      ],
+      "id": "aec62b2d-d3d6-454a-95a4-e7518a0e6c3b",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"Unsuccessed \",\n  \"message\": \"Employee did not Register in Data base \"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        528,
+        -288
+      ],
+      "id": "1b1cfb9f-96d5-4d2d-b2ec-b0cf9b62ca0d",
+      "name": "Respond to Webhook3"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"success\",\n  \"message\": \"Check-out recorded \"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        992,
+        432
+      ],
+      "id": "ed26b5ec-1e6c-4968-8f1f-d7d1586de870",
+      "name": "Respond to Webhook4"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fe5e8304-d5f8-433d-bca0-17e3d5ae4f76",
+              "name": "={{ $json[\"Date\"] ?new Date($json[\"Date\"]).getDay() : new Date().getDay()\n}}",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "01a31c80-5583-446b-b8d1-4699d3c9ad37",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -736,
+        48
+      ],
+      "id": "b5238bb7-8d20-41cd-8700-b3c25714b668",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"Unsuccess\",\n  \"message\": \"To day is Friday you, can,t marke in weekend \"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -384,
+        368
+      ],
+      "id": "675ee9c0-4358-417c-a50e-205316143a0e",
+      "name": "Respond to Webhook5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "IF Employee exist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find today row": {
+      "main": [
+        [
+          {
+            "node": "normalize sheet data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Check In/Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "system time and date": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Employee exist": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get today rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append/Add row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "System time and date": {
+      "main": [
+        [
+          {
+            "node": "Find today row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check In/Out": {
+      "main": [
+        [
+          {
+            "node": "system time and date",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "System time and date",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Emp Enter": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "normalize sheet data": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check in exist or not": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append/Add row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update current  row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get today rows": {
+      "main": [
+        [
+          {
+            "node": "check in exist or not",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update current  row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update current  row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        []
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Riyadh",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "8b6dc540-7a9d-4b08-b0ab-18b2210e1a7a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "27d08090631a38490165204f8c22c60159dd8f6b9e7595a2cbc8582768b6fe6e"
+  },
+  "id": "Ts1GKQtN4hDOoWy5",
+  "tags": []
+}
